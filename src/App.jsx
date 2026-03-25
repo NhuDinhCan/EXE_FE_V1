@@ -1,30 +1,39 @@
+// src/App.jsx
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import HomePage from "./pages/HomePage";
 import QuizPage from "./pages/QuizPage";
 import ResultPage from "./pages/ResultPage";
 import ScorePage from "./pages/ScorePage";
 import UniversityPage from "./pages/UniversityPage";
+import ChatPage from "./pages/ChatPage";
+import Login from "./pages/Login";
+import LearningStrategy from "./pages/LearningStrategy";
 
 function App() {
+  const currentUserEmail = localStorage.getItem("userEmail");
+  const targetUserEmail =
+    currentUserEmail === "mentor@gmail.com"
+      ? "00nhudinhcan@gmail.com"
+      : "mentor@gmail.com";
+
   return (
     <BrowserRouter>
       <Routes>
-        {/* Trang chủ */}
         <Route path="/" element={<HomePage />} />
-
-        {/* Trang làm bài */}
+        <Route path="/login" element={<Login />} />
         <Route path="/quiz" element={<QuizPage />} />
-
-        {/* Trang kết quả */}
         <Route path="/result" element={<ResultPage />} />
-
-        {/* Trang hiển thị điểm */}
         <Route path="/score" element={<ScorePage />} />
-
-        {/* Trang gợi ý trường Đại học */}
         <Route path="/university" element={<UniversityPage />} />
+        <Route path="/strategy" element={<LearningStrategy />} />
 
-        {/* Redirect mọi đường dẫn khác về Home */}
+        <Route
+          path="/chat"
+          element={
+            <ChatPage currentUserEmail={currentUserEmail} targetUserEmail={targetUserEmail} />
+          }
+        />
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

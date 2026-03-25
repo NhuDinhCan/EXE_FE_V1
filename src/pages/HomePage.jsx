@@ -1,9 +1,41 @@
 import React, { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import heroImage from '../assets/graduating.png';
+import { Link, useNavigate } from "react-router-dom";
 
 const HomePage = () => {
+    const navigate = useNavigate();
+
+    // 1. Kiểm tra trạng thái đăng nhập
+    const isLoggedIn = !!localStorage.getItem("accessToken");
+
+    // 2. Hàm đăng xuất
+    const handleLogout = () => {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        localStorage.removeItem("userEmail");
+        navigate("/");
+        window.location.reload(); // Reload để reset toàn bộ state của ứng dụng
+    };
+
+    const handleMentorClick = (e) => {
+        e.preventDefault();
+        if (isLoggedIn) {
+            navigate("/chat");
+        } else {
+            navigate("/login");
+        }
+    };
+
+    const handleStrategyClick = (e) => {
+        e.preventDefault();
+        if (isLoggedIn) {
+            navigate("/strategy");
+        } else {
+            navigate("/login");
+        }
+    };
+
     useEffect(() => {
         const observerOptions = { threshold: 0.1 };
         const observer = new IntersectionObserver((entries) => {
@@ -20,33 +52,72 @@ const HomePage = () => {
 
     return (
         <div className="min-h-screen flex flex-col font-satoshi bg-white scroll-smooth">
-            {/* Header */}
             <header className="bg-[#1a3a52] text-white px-8 py-5 flex items-center justify-between sticky top-0 z-50 shadow-xl">
-                <div className="flex items-center gap-4">
+                {/* Logo & Brand */}
+                <Link to="/" className="flex items-center gap-4 hover:opacity-90">
                     <div className="bg-[#17a2b8] p-2.5 rounded-xl shadow-lg shadow-teal/20">
                         <Icon icon="lucide:graduation-cap" className="text-2xl text-white" />
                     </div>
                     <div>
                         <h1 className="font-bold text-xl">TGrowth Pro</h1>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
-                            Smart Career Hub
-                        </p>
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Smart Career Hub</p>
                     </div>
-                </div>
+                </Link>
 
-                <nav className="hidden lg:flex items-center gap-10 text-sm font-bold uppercase tracking-wider text-slate-300">
-                    <a href="#features" className="nav-link hover:text-white transition-colors">Tính năng</a>
-                    <a href="#testimonials" className="nav-link hover:text-white transition-colors">Cảm nhận</a>
-                    <a href="#statistics" className="nav-link hover:text-white transition-colors">Thống kê</a>
+                {/* Navigation Menu */}
+                <nav className="hidden lg:flex items-center gap-10 text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                    <a href="#features" className="hover:text-white transition-colors">Tính năng</a>
+
+                    {/* NÚT LỘ TRÌNH MỚI THÊM */}
+                    <button
+                        onClick={handleStrategyClick}
+                        className="flex items-center gap-2 hover:text-[#17a2b8] transition-colors cursor-pointer uppercase"
+                    >
+                        Lộ trình cá nhân
+                    </button>
+
+                    <button
+                        onClick={handleMentorClick}
+                        className="flex items-center gap-2 hover:text-[#17a2b8] transition-colors group cursor-pointer uppercase"
+                    >
+                        <span className="relative">
+                            Kết nối Mentor
+                            <span className="absolute -top-1 -right-4 flex h-2 w-2">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
+                            </span>
+                        </span>
+                    </button>
+
+                    <a href="#testimonials" className="hover:text-white transition-colors">Cảm nhận</a>
                 </nav>
 
+                {/* Auth & CTA */}
                 <div className="flex items-center gap-4">
-                    <Link to="/login" className="hidden sm:block text-sm font-bold hover:text-[#17a2b8] transition-colors">
-                        Đăng nhập
-                    </Link>
+                    {isLoggedIn ? (
+                        <div className="flex items-center gap-4 border-r border-slate-700 pr-4 mr-2">
+                            <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20 hidden md:flex transition-all hover:bg-white/20">
+                                <div className="w-2 h-2 rounded-full bg-[#4fd1c5] animate-pulse"></div>
+                                <span className="text-xs font-bold tracking-wide text-white">
+                                    Chào, <span className="text-[#4fd1c5] uppercase">{localStorage.getItem("userEmail")?.split('@')[0]}</span>
+                                </span>
+                            </div>
+                            <button
+                                onClick={handleLogout}
+                                className="text-sm font-bold text-red-400 hover:text-red-300 transition-colors"
+                            >
+                                Đăng xuất
+                            </button>
+                        </div>
+                    ) : (
+                        <Link to="/login" className="hidden sm:block text-sm font-bold hover:text-[#17a2b8] transition-colors">
+                            Đăng nhập
+                        </Link>
+                    )}
+
                     <Link
                         to="/quiz"
-                        className="px-6 py-3 bg-[#17a2b8] text-white rounded-xl font-bold text-sm hover:scale-105 active:scale-95 transition-all shadow-lg shadow-teal/20"
+                        className="px-6 py-3 bg-[#17a2b8] text-white rounded-xl font-bold text-sm hover:scale-105 active:scale-95 transition-all shadow-lg"
                     >
                         Bắt đầu ngay
                     </Link>
@@ -77,11 +148,20 @@ const HomePage = () => {
                             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-6">
                                 <Link
                                     to="/quiz"
-                                    className="w-full sm:w-auto px-10 py-5 bg-[#1a3a52] text-white rounded-2xl font-bold text-xl shadow-2xl shadow-[#1a3a52]/20 hover:bg-slate-800 hover:-translate-y-1 transition-all flex items-center justify-center gap-3"
+                                    // Thêm cursor-pointer và z-10 để đảm bảo quyền ưu tiên click
+                                    className="group relative z-10 cursor-pointer w-full sm:w-auto px-10 py-5 bg-[#1a3a52] text-white rounded-2xl font-bold text-xl shadow-2xl hover:bg-[#1e4a6d] hover:-translate-y-1.5 active:scale-95 transition-all duration-300 flex items-center justify-center gap-3 border border-white/10"
                                 >
-                                    Khám phá ngay
-                                    <iconify-icon icon="lucide:arrow-right-circle" class="text-2xl" />
+                                    <span>Khám phá ngay</span>
+                                    <iconify-icon
+                                        icon="lucide:arrow-right-circle"
+                                        class="text-2xl group-hover:translate-x-1 transition-transform"
+                                    />
                                 </Link>
+
+                                {/* Có thể thêm một nút phụ bên cạnh nếu muốn (Ví dụ: Xem giới thiệu) */}
+                                <button className="text-[#1a3a52] font-bold text-sm hover:underline decoration-2 underline-offset-4 transition-all">
+                                    Tìm hiểu cách hoạt động
+                                </button>
                             </div>
                         </div>
 
@@ -131,42 +211,55 @@ const HomePage = () => {
                         </Link>
 
                         {/* Learning Path */}
-                        <Link
-                            to="/score"
-                            className="group p-10 bg-slate-50 rounded-[2.5rem] border border-transparent hover:border-[#17a2b8]/20 hover:bg-white hover:shadow-2xl hover:shadow-[#17a2b8]/10 transition-all duration-300"
+                        <div
+                            onClick={handleStrategyClick} // Sử dụng hàm kiểm tra login đã viết ở trên
+                            className="group p-10 bg-slate-50 rounded-[2.5rem] border border-transparent hover:border-[#17a2b8]/20 hover:bg-white hover:shadow-2xl hover:shadow-[#17a2b8]/10 transition-all duration-300 cursor-pointer"
                         >
                             <div className="w-16 h-16 rounded-2xl bg-[#1a3a52]/5 text-[#1a3a52] flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
                                 <Icon icon="lucide:map" className="text-4xl" />
                             </div>
+
                             <h4 className="text-xl font-bold text-[#1a3a52] mb-4 flex items-center gap-2">
                                 Lộ trình cá nhân <Icon icon="lucide:compass" className="text-blue-500 text-lg" />
                             </h4>
+
                             <p className="text-slate-500 text-sm leading-relaxed mb-6">
                                 Xây dựng chiến lược học tập riêng biệt cho từng khối ngành để tối ưu điểm số THPTQG.
                             </p>
+
                             <span className="text-[#1a3a52] font-bold text-xs flex items-center gap-2 group-hover:gap-3 transition-all uppercase tracking-widest">
                                 Xem chi tiết <Icon icon="lucide:chevron-right" />
                             </span>
-                        </Link>
+                        </div>
 
                         {/* Mentor */}
-                        <Link
-                            to="/quiz"
-                            className="group p-10 bg-slate-50 rounded-[2.5rem] border border-transparent hover:border-[#17a2b8]/20 hover:bg-white hover:shadow-2xl hover:shadow-[#17a2b8]/10 transition-all duration-300"
+                        <div
+                            onClick={handleMentorClick}
+                            className="group p-10 bg-slate-50 rounded-[2.5rem] border border-transparent hover:border-[#17a2b8]/20 hover:bg-white hover:shadow-2xl hover:shadow-[#17a2b8]/10 transition-all duration-300 relative cursor-pointer"
                         >
-                            <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                            {/* Icon với hiệu ứng Ping đồng bộ với Header */}
+                            <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-8 group-hover:scale-110 transition-transform relative">
                                 <Icon icon="lucide:message-circle" className="text-4xl" />
+
+                                {/* Chấm xanh nhấp nháy */}
+                                <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+                                    <span className="relative inline-flex rounded-full h-3 w-3 bg-teal-500 border-2 border-white"></span>
+                                </span>
                             </div>
+
                             <h4 className="text-xl font-bold text-[#1a3a52] mb-4 flex items-center gap-2">
                                 Kết nối Mentor <Icon icon="lucide:user-check" className="text-emerald-500 text-lg" />
                             </h4>
+
                             <p className="text-slate-500 text-sm leading-relaxed mb-6">
                                 Trò chuyện trực tiếp với sinh viên xuất sắc đang theo học ngành bạn mơ ước.
                             </p>
-                            <span className="text-emerald-600 font-bold text-xs flex items-center gap-2 group-hover:gap-3 transition-all uppercase tracking-widest">
+
+                            <div className="text-emerald-600 font-bold text-xs flex items-center gap-2 group-hover:gap-3 transition-all uppercase tracking-widest">
                                 Chat ngay <Icon icon="lucide:chevron-right" />
-                            </span>
-                        </Link>
+                            </div>
+                        </div>
 
                         {/* University Data */}
                         <Link
@@ -288,6 +381,9 @@ const HomePage = () => {
                         Bắt đầu ngay
                     </Link>
                 </section>
+
+
+
             </main>
 
             {/* Footer */}
@@ -307,7 +403,16 @@ const HomePage = () => {
                     <div>
                         <h4 className="text-xl font-bold mb-4">Kết nối</h4>
                         <div className="flex items-center gap-4 mt-2">
-                            <Icon icon="lucide:facebook" className="text-2xl hover:text-teal-400 cursor-pointer" />
+                            <a
+                                href="https://www.facebook.com/em.can.73744801"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <Icon
+                                    icon="lucide:facebook"
+                                    className="text-2xl hover:text-teal-400 cursor-pointer"
+                                />
+                            </a>
                             <Icon icon="lucide:instagram" className="text-2xl hover:text-teal-400 cursor-pointer" />
                             <Icon icon="lucide:linkedin" className="text-2xl hover:text-teal-400 cursor-pointer" />
                         </div>

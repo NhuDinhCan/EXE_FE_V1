@@ -18,9 +18,19 @@ export default function QuizPage() {
         loadSaved();
     }, []);
 
+    const isLoggedIn = !!localStorage.getItem("accessToken");
+
+    const handleLogout = () => {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        // Có thể điều hướng về home sau khi logout
+        navigate("/");
+        window.location.reload();
+    };
+
     const loadData = async () => {
         const res = await getAllQuestions();
-        setQuestions(res.data.slice(0, 50));
+        setQuestions(res.data.slice(0, 40));
     };
 
     const loadSaved = () => {
@@ -131,26 +141,67 @@ export default function QuizPage() {
     };
 
     const options = [
-        "Hoàn toàn không đồng ý",
-        "Không đồng ý",
-        "Trung bình / Phân vân",
-        "Đồng ý",
-        "Hoàn toàn đồng ý",
+        "Mức độ 1 (Tương đương rất kém, rất không thích, rất không đồng ý)",
+        "Mực độ 2 (Tương đương kém, không thích, không đồng ý)",
+        "Mức độ 3 (Tương đương đang phân vân)",
+        "Mức độ 4 (Tương đương tốt, thích, đồng ý)",
+        "Mức độ 5 (Tương đương rất tốt, rất thích, rất đồng ý)",
     ];
 
     return (
         <div className="min-h-screen bg-gray-100 pt-16">
 
             {/* HEADER FIXED */}
-            <div className="fixed top-0 left-0 w-full z-50 bg-[#0f2c3f] text-white flex justify-between items-center px-6 py-3 shadow">
-                <div>
-                    <h1 className="font-bold text-lg">TGrowth</h1>
-                    <p className="text-xs opacity-80">Hệ thống định hướng nghề nghiệp thông minh</p>
+            <div className="fixed top-0 left-0 w-full z-50 bg-[#0f2c3f] text-white flex justify-between items-center px-6 py-3 shadow-lg">
+
+                {/* LEFT: Logo & Home */}
+                <div className="flex items-center gap-6">
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={() => {
+                                setConfirmMessage("Bạn có chắc muốn thoát về trang chủ? Tiến độ đã được lưu.");
+                                setShowModal(true);
+                            }}
+                            className="p-2 hover:bg-white/10 rounded-lg transition-all flex items-center gap-2 group"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>
+                            <span className="font-bold text-lg group-hover:text-cyan-400">TGrowth</span>
+                        </button>
+                    </div>
+
+                    <div className="h-8 w-[1px] bg-white/20 hidden md:block"></div> {/* Vạch ngăn cách */}
+
+                    <p className="text-xs opacity-70 hidden lg:block italic">
+                        Hệ thống định hướng nghề nghiệp thông minh
+                    </p>
                 </div>
 
-                <div className="text-right">
-                    <p className="text-sm">Thời gian làm bài</p>
-                    <p className="text-cyan-400 font-bold">
+                {/* MIDDLE: Login / Logout */}
+                <div className="flex items-center gap-4">
+                    {isLoggedIn ? (
+                        <button
+                            onClick={() => {
+                                setConfirmMessage("Bạn muốn đăng xuất và thoát khỏi bài làm?");
+                                setShowModal(true);
+                            }}
+                            className="text-sm font-medium px-4 py-1.5 border border-red-500/50 text-red-400 rounded-full hover:bg-red-500 hover:text-white transition-all"
+                        >
+                            Đăng xuất
+                        </button>
+                    ) : (
+                        <button
+                            onClick={() => navigate("/login")}
+                            className="text-sm font-medium px-4 py-1.5 border border-cyan-500/50 text-cyan-400 rounded-full hover:bg-cyan-500 hover:text-white transition-all"
+                        >
+                            Đăng nhập
+                        </button>
+                    )}
+                </div>
+
+                {/* RIGHT: Timer */}
+                <div className="bg-black/20 px-4 py-1 rounded-lg border border-white/10">
+                    <p className="text-[10px] uppercase tracking-wider opacity-60">Thời gian còn lại</p>
+                    <p className="text-cyan-400 font-mono font-bold text-lg leading-none">
                         {formatTime(timeLeft)}
                     </p>
                 </div>
@@ -196,6 +247,7 @@ export default function QuizPage() {
                             <div className="w-4 h-4 bg-gray-300 rounded"></div>
                             <span>Chưa làm</span>
                         </div>
+                        <strong style={{ color: "red" }}>Bạn chú ý nên làm hết các câu hỏi để đưa ra được gợi ý ngành học tốt nhất cho bạn!</strong>
                     </div>
 
                     {/* BUTTON */}
@@ -238,7 +290,9 @@ export default function QuizPage() {
                             />
                         </div>
                         <p className="text-sm mt-1">
-                            <strong> Tiến độ hoàn thành  {current + 1}/{questions.length} câu ({progress}%)</strong>
+                            <strong>
+                                Tiến độ hoàn thành: {answeredCount}/{questions.length} câu ({progress}%)
+                            </strong>
                         </p>
                     </div>
 
@@ -267,36 +321,61 @@ export default function QuizPage() {
                         </div>
 
                         {/* NAV */}
+                        {/* NAV */}
                         <div className="flex justify-between mt-6">
                             <button
                                 disabled={current === 0}
-                                onClick={() => setCurrent((prev) => prev - 1)}
-                                className="px-4 py-2 bg-gray-300 rounded"
+                                onClick={() => {
+                                    setCurrent((prev) => prev - 1);
+                                    window.scrollTo({ top: 0, behavior: 'smooth' }); // Cuộn mượt lên đầu
+                                }}
+                                className={`px-6 py-2 rounded-lg font-bold transition-all ${current === 0
+                                    ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                                    : "bg-gray-300 hover:bg-gray-400 text-gray-700 shadow-sm"
+                                    }`}
                             >
                                 ← Câu trước
                             </button>
 
                             <button
-                                disabled={!answers[String(q.id)]}
-                                onClick={() => setCurrent((prev) => prev + 1)}
-                                className="px-4 py-2 bg-teal-500 text-white rounded"
+                                // CHỈ chặn "Câu tiếp" nếu:
+                                // 1. Đang ở câu cuối cùng (index = length - 1)
+                                // 2. HOẶC câu hiện tại chưa được chọn đáp án
+                                disabled={current === questions.length - 1 || !answers[String(q.id)]}
+                                onClick={() => {
+                                    if (current < questions.length - 1) {
+                                        setCurrent((prev) => prev + 1);
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                    }
+                                }}
+                                className={`px-6 py-2 rounded-lg font-bold transition-all ${(current === questions.length - 1 || !answers[String(q.id)])
+                                    ? "bg-teal-200 text-white cursor-not-allowed"
+                                    : "bg-teal-500 hover:bg-teal-600 text-white shadow-md hover:scale-105 active:scale-95"
+                                    }`}
                             >
-                                Câu tiếp →
+                                {current === questions.length - 1 ? "Hết câu hỏi" : "Câu tiếp →"}
                             </button>
                         </div>
-
                     </div>
                 </div>
             </div>
+
             <ConfirmModal
                 open={showModal}
                 message={confirmMessage}
                 onClose={() => setShowModal(false)}
-                onConfirm={
-                    confirmMessage.includes("xoá")
-                        ? handleReset
-                        : confirmSubmit
-                }
+                onConfirm={() => {
+                    if (confirmMessage.includes("xoá")) {
+                        handleReset();
+                    } else if (confirmMessage.includes("thoát")) {
+                        navigate("/"); // Quay về home
+                    } else if (confirmMessage.includes("đăng xuất")) {
+                        handleLogout(); // Thoát và logout
+                    } else {
+                        confirmSubmit(); // Nộp bài
+                    }
+                    setShowModal(false);
+                }}
             />
         </div>
     );

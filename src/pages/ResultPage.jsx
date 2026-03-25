@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
+import { Icon } from "@iconify/react"
 
 export default function ResultPage() {
 
@@ -8,6 +9,13 @@ export default function ResultPage() {
 
     const location = useLocation();
     const navigate = useNavigate();
+    const isLoggedIn = !!localStorage.getItem("accessToken");
+
+    const handleLogout = () => {
+        localStorage.clear();
+        navigate("/");
+        window.location.reload();
+    };
 
     const TOTAL_TIME = 1800; // 30 phút
 
@@ -64,38 +72,66 @@ export default function ResultPage() {
     }
 
     return (
-        <div className="min-h-screen flex flex-col bg-slate-50">
-
-            {/* HEADER */}
-            <div className="sticky top-0 z-50 bg-[#1a3a52] text-white px-6 py-4 flex justify-between items-center shadow">
-                <div className="flex items-center gap-3">
-                    <div className="bg-teal-500 p-2 rounded-lg">🎓</div>
+        <div className="min-h-screen flex flex-col bg-slate-50 font-satoshi">
+            {/* --- HEADER ĐÃ ĐƯỢC NÂNG CẤP --- */}
+            <header className="sticky top-0 z-50 bg-[#1a3a52] text-white px-6 py-4 flex justify-between items-center shadow-2xl">
+                {/* Logo & Brand - Click để về Home */}
+                <Link to="/" className="flex items-center gap-3 hover:opacity-90 transition-all cursor-pointer">
+                    <div className="bg-[#17a2b8] p-2.5 rounded-xl shadow-lg shadow-teal/20">
+                        <Icon icon="lucide:graduation-cap" className="text-2xl text-white" />
+                    </div>
                     <div>
-                        <h1 className="font-bold text-lg">EduGuide Pro</h1>
-                        <p className="text-xs text-slate-300">
-                            Hệ thống định hướng nghề nghiệp thông minh
+                        <h1 className="font-bold text-lg leading-tight">TGrowth Pro</h1>
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                            Hệ thống định hướng thông minh
                         </p>
                     </div>
-                </div>
+                </Link>
 
-                <div className="text-right">
-                    <p className="text-xs text-slate-300">Trạng thái</p>
-                    <p className="text-teal-400 font-bold">Hoàn tất</p>
-                </div>
-
-                <div className="flex items-center gap-3">
-                    <div className="text-right hidden sm:block">
-                        <p className="text-sm font-semibold">Nguyễn Văn A</p>
-                        <p className="text-xs text-slate-300 italic">Học sinh lớp 12A1</p>
+                {/* Status & Navigation */}
+                <div className="hidden lg:flex items-center gap-8 text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                    <div className="flex flex-col items-end border-r border-slate-700 pr-6">
+                        <span className="text-[9px] text-slate-500 italic">Thời gian làm bài</span>
+                        <span className="text-[#17a2b8] font-black">{formatTime(TOTAL_TIME - timeLeft)}</span>
                     </div>
-
-                    <img
-                        src="https://api.dicebear.com/7.x/avataaars/svg?seed=A"
-                        alt="avatar"
-                        className="w-10 h-10 rounded-full border-2 border-teal-400 bg-white"
-                    />
+                    <Link to="/chat" className="hover:text-white transition-colors">Kết nối Mentor</Link>
                 </div>
-            </div>
+
+                {/* Auth & User Info */}
+                <div className="flex items-center gap-4">
+                    {isLoggedIn ? (
+                        <div className="flex items-center gap-3">
+                            {/* User Chip Nổi Bật */}
+                            <div className="flex items-center gap-3 bg-white/5 px-4 py-1.5 rounded-2xl border border-white/10 hidden md:flex group hover:border-[#17a2b8]/50 transition-all cursor-default">
+                                <div className="flex flex-col items-end">
+                                    <span className="text-[9px] text-[#17a2b8] font-black tracking-tighter uppercase">Student Account</span>
+                                    <span className="text-xs font-bold text-white group-hover:text-[#17a2b8] transition-colors">
+                                        {localStorage.getItem("userEmail")?.split('@')[0]}
+                                    </span>
+                                </div>
+                                <div className="w-8 h-8 rounded-full bg-[#17a2b8]/20 flex items-center justify-center border border-[#17a2b8]/30 overflow-hidden">
+                                    <img
+                                        src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${localStorage.getItem("userEmail")}`}
+                                        alt="avt"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Nút Logout */}
+                            <button
+                                onClick={handleLogout}
+                                className="text-xs font-black uppercase tracking-widest text-red-400 hover:text-red-300 transition-all px-2 border-l border-slate-700 ml-2 h-8 flex items-center"
+                            >
+                                <Icon icon="lucide:log-out" className="mr-1" /> Thoát
+                            </button>
+                        </div>
+                    ) : (
+                        <Link to="/login" className="text-sm font-bold hover:text-[#17a2b8] transition-colors">
+                            Đăng nhập
+                        </Link>
+                    )}
+                </div>
+            </header>
 
             <div className="flex flex-1">
 
