@@ -77,7 +77,6 @@ export default function UniversityPage() {
                         <Icon icon="lucide:map" className="text-sm" />
                         Lộ trình cá nhân
                     </Link>
-
                     {/* Link đến Mentor */}
                     <Link
                         to="/chat"

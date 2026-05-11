@@ -15,6 +15,7 @@ export default function ChatPage({ currentUserId, currentUserEmail }) {
   const scrollRef = useRef();
   const token = localStorage.getItem("accessToken");
 
+
   // Giả lập/Fetch danh sách user
   useEffect(() => {
     const fetchUsers = async () => {
@@ -31,6 +32,28 @@ export default function ChatPage({ currentUserId, currentUserEmail }) {
   }, [currentUserId]);
 
   const navigate = useNavigate();
+
+  const getUserFromToken = () => {
+    try {
+      const token = localStorage.getItem("accessToken");
+      if (!token) return null;
+
+      const payload = JSON.parse(atob(token.split(".")[1]));
+      return payload; // chứa email, name tuỳ backend
+    } catch (e) {
+      return null;
+    }
+  };
+
+  const userFromToken = getUserFromToken();
+
+  const displayName =
+    userFromToken?.first_name ||
+    userFromToken?.sub?.split("@")[0] ||
+    currentUserEmail?.split("@")[0] ||
+    "User";
+
+  const role = userFromToken?.authorities?.[0] || "USER";
 
   // 3. Hàm xử lý đăng xuất
   const handleLogout = () => {
@@ -110,8 +133,10 @@ export default function ChatPage({ currentUserId, currentUserEmail }) {
           {/* User Profile & Logout Dropdown */}
           <div className="flex items-center gap-3 border-l border-gray-700 pl-8 group relative py-4 cursor-pointer">
             <div className="text-right">
-              <p className="text-sm font-medium">Nhu Dinh Can</p>
-              <p className="text-[11px] text-gray-400">Sinh viên FPT</p>
+              <p className="text-sm font-medium">{displayName}</p>
+              <p className="text-[11px] text-gray-400">
+                {userFromToken?.role || "Sinh viên"}
+              </p>
             </div>
 
             <div className="relative">
@@ -175,7 +200,7 @@ export default function ChatPage({ currentUserId, currentUserEmail }) {
                     <h4 className="text-sm font-bold text-gray-800">{u.firstName} {u.lastName}</h4>
                     <span className="text-[10px] text-gray-400 uppercase font-medium">Vừa xong</span>
                   </div>
-                  <p className="text-[11px] text-[#00b5ad] font-bold truncate">{u.school || "ĐH Bách Khoa Hà Nội"}</p>
+                  <p className="text-[11px] text-[#00b5ad] font-bold truncate">{u.school || "ĐH FPT Hà Nội"}</p>
                   <p className="text-[11px] text-gray-400 truncate italic mt-0.5">Đang nhập...</p>
                 </div>
               </div>
@@ -190,10 +215,12 @@ export default function ChatPage({ currentUserId, currentUserEmail }) {
               <img src={DEFAULT_AVATAR} className="w-10 h-10 rounded-xl" alt="selected" />
               <div>
                 <h3 className="text-sm font-bold text-gray-800 flex items-center gap-1">
-                  {selectedUser?.firstName} {selectedUser?.lastName}
+                  {selectedUser
+                    ? `${selectedUser.firstName} ${selectedUser.lastName}`
+                    : displayName}
                   <span className="text-yellow-400 text-xs">★ 4.9</span>
                 </h3>
-                <p className="text-[11px] text-[#00b5ad] font-semibold">Sinh viên năm 3 | {selectedUser?.school || "ĐH Bách Khoa"}</p>
+                <p className="text-[11px] text-[#00b5ad] font-semibold">Sinh viên năm 4 | {selectedUser?.school || "ĐH FPT"}</p>
               </div>
             </div>
             <div className="flex gap-2">
@@ -294,10 +321,28 @@ export default function ChatPage({ currentUserId, currentUserEmail }) {
         {/* --- INFO PANEL (RIGHT) --- */}
         <aside className="w-72 bg-white border-l border-gray-200 p-6 hidden lg:block overflow-y-auto">
           <div className="text-center">
-            <img src={DEFAULT_AVATAR} className="w-24 h-24 rounded-[2rem] mx-auto bg-gray-50 border-4 border-white shadow-sm mb-4" alt="profile" />
-            <h4 className="text-lg font-bold text-gray-800 leading-none">{selectedUser?.firstName} {selectedUser?.lastName}</h4>
-            <p className="text-[10px] text-[#00b5ad] font-bold uppercase mt-2 tracking-widest">Mentor Top 1%</p>
-            <p className="text-[10px] text-gray-400 mt-1">Tham gia từ tháng 6/2022</p>
+            <img
+              src={selectedUser?.avatar || DEFAULT_AVATAR}
+              className="w-24 h-24 rounded-[2rem] mx-auto bg-gray-50 border-4 border-white shadow-sm mb-4 object-cover"
+              alt="profile"
+            />
+
+            {/* Tên */}
+            <h4 className="text-lg font-bold text-gray-800 leading-tight">
+              {selectedUser
+                ? `${selectedUser.firstName || ""} ${selectedUser.lastName || ""}`.trim()
+                : displayName}
+            </h4>
+
+            {/* Role / Info */}
+            {/* <p className="text-[11px] text-[#00b5ad] font-bold uppercase mt-2 tracking-widest">
+              {selectedUser ? (selectedUser.role || "MENTOR") : role}
+            </p> */}
+
+            {/* Rating */}
+            <div className="flex items-center justify-center gap-1 mt-1 text-yellow-400 text-xs">
+              ★ 4.9
+            </div>
           </div>
 
           <div className="mt-8 space-y-4">

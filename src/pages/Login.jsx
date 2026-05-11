@@ -1,6 +1,5 @@
-// Login.jsx
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom"; // Thêm Link vào đây
 import { loginApi } from "../services/authService";
 import "../styles/auth.css";
 
@@ -16,18 +15,14 @@ export default function Login() {
         e.preventDefault();
         try {
             const res = await loginApi(form);
-
-            // 🔥 ĐÚNG: Truy cập vào res.data.result
             const token = res.data.result?.accessToken;
             const refreshToken = res.data.result?.refreshToken;
-            const email = form.email; // Hoặc lấy từ sub của token nếu backend trả về
+            const email = form.email;
 
             if (token) {
-                // Lưu CHỈ chuỗi token, không Stringify, không cộng chuỗi
                 localStorage.setItem("accessToken", token);
                 localStorage.setItem("refreshToken", refreshToken);
                 localStorage.setItem("userEmail", email);
-
                 console.log("✅ Đã lưu token sạch vào LocalStorage");
                 navigate("/");
             } else {
@@ -36,13 +31,19 @@ export default function Login() {
         } catch (err) {
             setError("Sai tài khoản hoặc mật khẩu");
         }
-    }; //
+    };
 
     return (
         <div className="auth-container">
             <div className="auth-card">
-                <h2>Login 👋</h2>
+                <div className="auth-header-section">
+                    <h2>Login 👋</h2>
+                    <p className="auth-subtitle">
+                        <strong>Chào mừng bạn đến với <span className="brand-name">TGrowth</span></strong>
+                    </p>
+                </div>
 
+                {/* YETI ANIMATION */}
                 <div className={`yeti ${isPasswordFocus ? "cover-eyes" : ""}`}>
                     <div className="face">
                         <div className="eyes">
@@ -57,12 +58,16 @@ export default function Login() {
                 </div>
 
                 <form onSubmit={handleLogin}>
-                    <input
-                        className={`auth-input ${error ? "input-error" : ""}`}
-                        placeholder="Email"
-                        value={form.email}
-                        onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    />
+                    <div className="input-group">
+                        <input
+                            className={`auth-input ${error ? "input-error" : ""}`}
+                            type="email"
+                            placeholder="Email address"
+                            value={form.email}
+                            required
+                            onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        />
+                    </div>
 
                     <div className="password-wrapper">
                         <input
@@ -70,6 +75,7 @@ export default function Login() {
                             type={showPassword ? "text" : "password"}
                             placeholder="Password"
                             value={form.password}
+                            required
                             onChange={(e) => setForm({ ...form, password: e.target.value })}
                             onFocus={() => setIsPasswordFocus(true)}
                             onBlur={() => setIsPasswordFocus(false)}
@@ -83,10 +89,20 @@ export default function Login() {
                         </button>
                     </div>
 
+                    {/* LINK QUÊN MẬT KHẨU */}
+                    <div className="forgot-link-container">
+                        <Link to="/forgot-password">Quên mật khẩu?</Link>
+                    </div>
+
                     {error && <p className="error-text">{error}</p>}
 
-                    <button className="auth-button">Login</button>
+                    <button className="auth-button">Đăng nhập ngay</button>
                 </form>
+
+                {/* LINK ĐĂNG KÝ */}
+                <div className="auth-footer">
+                    <p>Bạn mới biết đến EduGuide? <Link to="/register">Đăng ký ngay</Link></p>
+                </div>
             </div>
         </div>
     );

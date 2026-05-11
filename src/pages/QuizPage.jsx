@@ -247,7 +247,7 @@ export default function QuizPage() {
                             <div className="w-4 h-4 bg-gray-300 rounded"></div>
                             <span>Chưa làm</span>
                         </div>
-                        <strong style={{ color: "red" }}>Bạn chú ý nên làm hết các câu hỏi để đưa ra được gợi ý ngành học tốt nhất cho bạn!</strong>
+                       <i><strong style={{ color: "red" }}>Bạn chú ý nên làm hết các câu hỏi để đưa ra được gợi ý ngành học tốt nhất cho bạn!</strong></i>
                     </div>
 
                     {/* BUTTON */}
